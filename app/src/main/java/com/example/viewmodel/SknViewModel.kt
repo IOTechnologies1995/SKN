@@ -12,6 +12,7 @@ import com.example.model.AudioCategory
 import com.example.model.AudioToneItem
 import com.example.model.LiveWallpaperItem
 import com.example.model.StoreTab
+import com.example.model.WallpaperColorVariant
 import com.example.model.WallpaperItem
 import com.example.model.WallpaperTarget
 import com.example.ui.theme.SknThemePreset
@@ -33,6 +34,8 @@ data class SknUiState(
     val favoriteIds: Set<String> = emptySet(),
     val downloadedIds: Set<String> = emptySet(),
     val activeLiveId: String = SknCatalog.liveWallpapers.first().id,
+    val activeLiveVariant: WallpaperColorVariant = WallpaperColorVariant.ORIGINAL,
+    val itemColorVariants: Map<String, WallpaperColorVariant> = emptyMap(),
     val playingAudioId: String? = null,
     val audioProgress: Float = 0f,
     val previewWallpaper: WallpaperItem? = null,
@@ -41,7 +44,10 @@ data class SknUiState(
     val pendingWriteSettingsAudio: AudioToneItem? = null,
     val busyActionLabel: String? = null,
     val snackbarMessage: String? = null
-)
+) {
+    fun variantFor(itemId: String): WallpaperColorVariant =
+        itemColorVariants[itemId] ?: if (itemId == activeLiveId) activeLiveVariant else WallpaperColorVariant.ORIGINAL
+}
 
 class SknViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -61,27 +67,30 @@ class SknViewModel(application: Application) : AndroidViewModel(application) {
                 preferences.themePresetFlow,
                 preferences.favoriteIdsFlow,
                 preferences.downloadedIdsFlow,
-                preferences.activeLiveWallpaperIdFlow
-            ) { preset, favs, downloads, activeLive ->
-                QuadState(preset, favs, downloads, activeLive)
+                preferences.activeLiveWallpaperIdFlow,
+                preferences.activeLiveVariantFlow
+            ) { preset, favs, downloads, activeLive, liveVariant ->
+                SavedState(preset, favs, downloads, activeLive, liveVariant)
             }.collect { saved ->
                 _uiState.update { state ->
                     state.copy(
                         themePreset = saved.preset,
                         favoriteIds = saved.favorites,
                         downloadedIds = saved.downloads,
-                        activeLiveId = saved.activeLive
+                        activeLiveId = saved.activeLive,
+                        activeLiveVariant = saved.liveVariant
                     )
                 }
             }
         }
     }
 
-    private data class QuadState(
+    private data class SavedState(
         val preset: SknThemePreset,
         val favorites: Set<String>,
         val downloads: Set<String>,
-        val activeLive: String
+        val activeLive: String,
+        val liveVariant: WallpaperColorVariant
     )
 
     fun selectTab(tab: StoreTab) {
@@ -120,6 +129,12 @@ class SknViewModel(application: Application) : AndroidViewModel(application) {
     fun selectTheme(preset: SknThemePreset) {
         viewModelScope.launch {
             preferences.setThemePreset(preset)
+        }
+    }
+
+    fun selectItemColorVariant(itemId: String, variant: WallpaperColorVariant) {
+        _uiState.update { state ->
+            state.copy(itemColorVariants = state.itemColorVariants + (itemId to variant))
         }
     }
 
@@ -180,18 +195,18 @@ class SknViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun applyStaticWallpaper(item: WallpaperItem, target: WallpaperTarget) {
+    fun applyStaticWallpaper(item: WallpaperItem, target: WallpaperTarget, variant: WallpaperColorVariant) {
         viewModelScope.launch {
             _uiState.update { it.copy(busyActionLabel = "Applying ${item.title}…") }
-            val result = SknSystemActions.applyStaticWallpaper(getApplication(), item, target)
+            val result = SknSystemActions.applyStaticWallpaper(getApplication(), item, target, variant)
             handleActionResult(result)
         }
     }
 
-    fun downloadWallpaper(item: WallpaperItem) {
+    fun downloadWallpaper(item: WallpaperItem, variant: WallpaperColorVariant) {
         viewModelScope.launch {
             _uiState.update { it.copy(busyActionLabel = "Saving ${item.title}…") }
-            val result = SknSystemActions.downloadWallpaper(getApplication(), item)
+            val result = SknSystemActions.downloadWallpaper(getApplication(), item, variant)
             if (result is SystemActionResult.Success) {
                 preferences.markDownloaded(item.id)
             }
@@ -199,18 +214,18 @@ class SknViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun applyLiveWallpaper(item: LiveWallpaperItem) {
+    fun applyLiveWallpaper(item: LiveWallpaperItem, variant: WallpaperColorVariant) {
         viewModelScope.launch {
-            preferences.setActiveLiveWallpaper(item.id)
+            preferences.setActiveLiveWallpaper(item.id, variant)
             val result = SknSystemActions.launchLiveWallpaperPicker(getApplication())
             handleActionResult(result)
         }
     }
 
-    fun downloadLiveSnapshot(item: LiveWallpaperItem) {
+    fun downloadLiveSnapshot(item: LiveWallpaperItem, variant: WallpaperColorVariant) {
         viewModelScope.launch {
             _uiState.update { it.copy(busyActionLabel = "Rendering HD snapshot…") }
-            val result = SknSystemActions.downloadLiveSnapshot(getApplication(), item)
+            val result = SknSystemActions.downloadLiveSnapshot(getApplication(), item, variant)
             if (result is SystemActionResult.Success) {
                 preferences.markDownloaded(item.id)
             }

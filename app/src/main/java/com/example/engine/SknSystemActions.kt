@@ -15,6 +15,7 @@ import android.provider.Settings
 import com.example.model.AudioCategory
 import com.example.model.AudioToneItem
 import com.example.model.LiveWallpaperItem
+import com.example.model.WallpaperColorVariant
 import com.example.model.WallpaperItem
 import com.example.model.WallpaperTarget
 import kotlinx.coroutines.Dispatchers
@@ -33,10 +34,11 @@ object SknSystemActions {
     suspend fun applyStaticWallpaper(
         context: Context,
         item: WallpaperItem,
-        target: WallpaperTarget
+        target: WallpaperTarget,
+        variant: WallpaperColorVariant = WallpaperColorVariant.ORIGINAL
     ): SystemActionResult = withContext(Dispatchers.IO) {
         runCatching {
-            val bitmap = CyberWallpaperRenderer.renderWallpaperBitmap(context, item)
+            val bitmap = CyberWallpaperRenderer.renderWallpaperBitmap(context, item, variant)
             val manager = WallpaperManager.getInstance(context)
             val flags = when (target) {
                 WallpaperTarget.HOME -> WallpaperManager.FLAG_SYSTEM
@@ -44,7 +46,8 @@ object SknSystemActions {
                 WallpaperTarget.BOTH -> WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
             }
             manager.setBitmap(bitmap, null, true, flags)
-            SystemActionResult.Success("${item.title} applied to ${target.label}")
+            val suffix = if (variant == WallpaperColorVariant.ORIGINAL) "" else " (${variant.label})"
+            SystemActionResult.Success("${item.title}$suffix applied to ${target.label}")
         }.getOrElse { e ->
             SystemActionResult.Error("Could not apply wallpaper: ${e.localizedMessage ?: "unknown error"}")
         }
@@ -52,18 +55,22 @@ object SknSystemActions {
 
     suspend fun downloadWallpaper(
         context: Context,
-        item: WallpaperItem
+        item: WallpaperItem,
+        variant: WallpaperColorVariant = WallpaperColorVariant.ORIGINAL
     ): SystemActionResult = withContext(Dispatchers.IO) {
-        val bitmap = CyberWallpaperRenderer.renderWallpaperBitmap(context, item)
-        saveBitmapToPictures(context, bitmap, "SKN_${sanitizeFileName(item.title)}.png")
+        val bitmap = CyberWallpaperRenderer.renderWallpaperBitmap(context, item, variant)
+        val suffix = if (variant == WallpaperColorVariant.ORIGINAL) "" else "_${sanitizeFileName(variant.label)}"
+        saveBitmapToPictures(context, bitmap, "SKN_${sanitizeFileName(item.title)}$suffix.png")
     }
 
     suspend fun downloadLiveSnapshot(
         context: Context,
-        item: LiveWallpaperItem
+        item: LiveWallpaperItem,
+        variant: WallpaperColorVariant = WallpaperColorVariant.ORIGINAL
     ): SystemActionResult = withContext(Dispatchers.IO) {
-        val bitmap = CyberWallpaperRenderer.renderLiveSnapshotBitmap(item)
-        saveBitmapToPictures(context, bitmap, "SKN_Live_${sanitizeFileName(item.title)}.png")
+        val bitmap = CyberWallpaperRenderer.renderLiveSnapshotBitmap(item, variant)
+        val suffix = if (variant == WallpaperColorVariant.ORIGINAL) "" else "_${sanitizeFileName(variant.label)}"
+        saveBitmapToPictures(context, bitmap, "SKN_Live_${sanitizeFileName(item.title)}$suffix.png")
     }
 
     fun launchLiveWallpaperPicker(context: Context): SystemActionResult {

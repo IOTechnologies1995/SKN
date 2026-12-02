@@ -58,8 +58,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.AudioToneItem
 import com.example.model.LiveWallpaperItem
+import com.example.model.WallpaperColorVariant
 import com.example.model.WallpaperItem
 import com.example.model.WallpaperTarget
+import com.example.ui.components.ColorVariantSelectorStrip
 import com.example.ui.components.LiveWallpaperCanvas
 import com.example.ui.components.WallpaperVisual
 import com.example.ui.theme.SpaceGroteskFamily
@@ -67,8 +69,10 @@ import com.example.ui.theme.SpaceGroteskFamily
 @Composable
 fun FullScreenWallpaperPreview(
     item: WallpaperItem,
+    selectedVariant: WallpaperColorVariant,
     isFavorite: Boolean,
     isDownloaded: Boolean,
+    onSelectVariant: (WallpaperColorVariant) -> Unit,
     onClose: () -> Unit,
     onToggleFavorite: () -> Unit,
     onApply: (WallpaperTarget) -> Unit,
@@ -78,14 +82,15 @@ fun FullScreenWallpaperPreview(
 
     var showClockMock by remember { mutableStateOf(true) }
     var showTargetPicker by remember { mutableStateOf(false) }
+    val activeAccent = if (selectedVariant == WallpaperColorVariant.ORIGINAL) item.accentColor else selectedVariant.primaryColor
 
     Box(modifier = Modifier.fillMaxSize()) {
         WallpaperVisual(
             item = item,
+            variant = selectedVariant,
             modifier = Modifier.fillMaxSize()
         )
 
-        // Subtle top and bottom scrims
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -96,9 +101,9 @@ fun FullScreenWallpaperPreview(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(270.dp)
+                .height(340.dp)
                 .align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD906090D), Color(0xF506090D))))
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xDF06090D), Color(0xF706090D))))
         )
 
         // Top Bar Controls
@@ -133,7 +138,7 @@ fun FullScreenWallpaperPreview(
                 Surface(
                     onClick = { showClockMock = !showClockMock },
                     shape = CircleShape,
-                    color = if (showClockMock) MaterialTheme.colorScheme.primary else Color(0xAA07090C),
+                    color = if (showClockMock) activeAccent else Color(0xAA07090C),
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                     modifier = Modifier
                         .size(48.dp)
@@ -143,7 +148,7 @@ fun FullScreenWallpaperPreview(
                         Icon(
                             imageVector = Icons.Filled.Schedule,
                             contentDescription = "Toggle Clock Preview",
-                            tint = if (showClockMock) MaterialTheme.colorScheme.onPrimary else Color.White
+                            tint = if (showClockMock) Color(0xFF06090D) else Color.White
                         )
                     }
                 }
@@ -160,32 +165,31 @@ fun FullScreenWallpaperPreview(
                         Icon(
                             imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                             contentDescription = "Toggle Favorite",
-                            tint = if (isFavorite) item.accentColor else Color.White
+                            tint = if (isFavorite) activeAccent else Color.White
                         )
                     }
                 }
             }
         }
 
-        // SL8 OS Lock Screen Clock Preview Overlay
         AnimatedVisibility(
             visible = showClockMock,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(top = 86.dp)
+                .padding(top = 82.dp)
         ) {
-            MockSl8ClockOverlay(accent = item.accentColor)
+            MockSl8ClockOverlay(accent = activeAccent)
         }
 
-        // Bottom Info + Set / Download Controls
+        // Bottom Controls + Live Color Variations + Set / Download
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -193,13 +197,13 @@ fun FullScreenWallpaperPreview(
             ) {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = item.accentColor.copy(alpha = 0.22f),
-                    border = BorderStroke(1.dp, item.accentColor.copy(alpha = 0.7f))
+                    color = activeAccent.copy(alpha = 0.22f),
+                    border = BorderStroke(1.dp, activeAccent.copy(alpha = 0.7f))
                 ) {
                     Text(
                         text = item.category.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = item.accentColor,
+                        color = activeAccent,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
@@ -210,22 +214,30 @@ fun FullScreenWallpaperPreview(
                 )
             }
 
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.headlineMedium,
-                color = Color.White
-            )
-            Text(
-                text = item.subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFC2CFD9)
+            Column {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color.White
+                )
+                Text(
+                    text = item.subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color(0xFFC2CFD9)
+                )
+            }
+
+            ColorVariantSelectorStrip(
+                selectedVariant = selectedVariant,
+                originalAccent = item.accentColor,
+                onSelectVariant = onSelectVariant
             )
 
             AnimatedVisibility(visible = showTargetPicker) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = Color(0xE60D1218),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                    border = BorderStroke(1.dp, activeAccent.copy(alpha = 0.55f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -298,8 +310,8 @@ fun FullScreenWallpaperPreview(
                     onClick = { showTargetPicker = !showTargetPicker },
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        containerColor = activeAccent,
+                        contentColor = Color(0xFF06090D)
                     ),
                     modifier = Modifier
                         .weight(0.58f)
@@ -322,9 +334,11 @@ fun FullScreenWallpaperPreview(
 @Composable
 fun FullScreenLivePreview(
     item: LiveWallpaperItem,
+    selectedVariant: WallpaperColorVariant,
     isActive: Boolean,
     isFavorite: Boolean,
     isDownloaded: Boolean,
+    onSelectVariant: (WallpaperColorVariant) -> Unit,
     onClose: () -> Unit,
     onToggleFavorite: () -> Unit,
     onApplyLive: () -> Unit,
@@ -336,6 +350,7 @@ fun FullScreenLivePreview(
     var xOffset by remember { mutableFloatStateOf(0.5f) }
     var touchX by remember { mutableFloatStateOf(-1f) }
     var touchY by remember { mutableFloatStateOf(-1f) }
+    val activeAccent = if (selectedVariant == WallpaperColorVariant.ORIGINAL) item.primaryColor else selectedVariant.primaryColor
 
     Box(
         modifier = Modifier
@@ -352,6 +367,7 @@ fun FullScreenLivePreview(
     ) {
         LiveWallpaperCanvas(
             item = item,
+            variant = selectedVariant,
             xOffset = xOffset,
             touchX = touchX,
             touchY = touchY,
@@ -361,9 +377,9 @@ fun FullScreenLivePreview(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(250.dp)
+                .height(320.dp)
                 .align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD906090D), Color(0xF506090D))))
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xDF06090D), Color(0xF706090D))))
         )
 
         Row(
@@ -397,14 +413,14 @@ fun FullScreenLivePreview(
                 Surface(
                     onClick = { showClockMock = !showClockMock },
                     shape = CircleShape,
-                    color = if (showClockMock) MaterialTheme.colorScheme.primary else Color(0xAA07090C),
+                    color = if (showClockMock) activeAccent else Color(0xAA07090C),
                     modifier = Modifier.size(48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Filled.Schedule,
                             contentDescription = "Toggle Clock Preview",
-                            tint = if (showClockMock) MaterialTheme.colorScheme.onPrimary else Color.White
+                            tint = if (showClockMock) Color(0xFF06090D) else Color.White
                         )
                     }
                 }
@@ -418,7 +434,7 @@ fun FullScreenLivePreview(
                         Icon(
                             imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                             contentDescription = "Toggle Favorite",
-                            tint = if (isFavorite) item.primaryColor else Color.White
+                            tint = if (isFavorite) activeAccent else Color.White
                         )
                     }
                 }
@@ -430,9 +446,9 @@ fun FullScreenLivePreview(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(top = 86.dp)
+                .padding(top = 82.dp)
         ) {
-            MockSl8ClockOverlay(accent = item.primaryColor)
+            MockSl8ClockOverlay(accent = activeAccent)
         }
 
         Column(
@@ -440,8 +456,8 @@ fun FullScreenLivePreview(
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -449,13 +465,13 @@ fun FullScreenLivePreview(
             ) {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = item.primaryColor.copy(alpha = 0.22f),
-                    border = BorderStroke(1.dp, item.primaryColor.copy(alpha = 0.7f))
+                    color = activeAccent.copy(alpha = 0.22f),
+                    border = BorderStroke(1.dp, activeAccent.copy(alpha = 0.7f))
                 ) {
                     Text(
                         text = if (isActive) "ACTIVE PRESET" else item.fpsLabel,
                         style = MaterialTheme.typography.labelSmall,
-                        color = item.primaryColor,
+                        color = activeAccent,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
@@ -466,18 +482,24 @@ fun FullScreenLivePreview(
                 )
             }
 
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.headlineMedium,
-                color = Color.White
-            )
-            Text(
-                text = item.subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFC2CFD9)
-            )
+            Column {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color.White
+                )
+                Text(
+                    text = item.subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color(0xFFC2CFD9)
+                )
+            }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            ColorVariantSelectorStrip(
+                selectedVariant = selectedVariant,
+                originalAccent = item.primaryColor,
+                onSelectVariant = onSelectVariant
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -506,8 +528,8 @@ fun FullScreenLivePreview(
                     onClick = onApplyLive,
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        containerColor = activeAccent,
+                        contentColor = Color(0xFF06090D)
                     ),
                     modifier = Modifier
                         .weight(0.58f)

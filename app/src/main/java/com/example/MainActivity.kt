@@ -354,28 +354,34 @@ private fun SknStoreRoot(viewModel: SknViewModel) {
 
         // Full-Screen Static Wallpaper Preview Overlay
         uiState.previewWallpaper?.let { wall ->
+            val activeVariant = uiState.variantFor(wall.id)
             FullScreenWallpaperPreview(
                 item = wall,
+                selectedVariant = activeVariant,
                 isFavorite = wall.id in uiState.favoriteIds,
                 isDownloaded = wall.id in uiState.downloadedIds,
+                onSelectVariant = { variant -> viewModel.selectItemColorVariant(wall.id, variant) },
                 onClose = viewModel::closeWallpaperPreview,
                 onToggleFavorite = { viewModel.toggleFavorite(wall.id) },
-                onApply = { target -> viewModel.applyStaticWallpaper(wall, target) },
-                onDownload = { viewModel.downloadWallpaper(wall) }
+                onApply = { target -> viewModel.applyStaticWallpaper(wall, target, activeVariant) },
+                onDownload = { viewModel.downloadWallpaper(wall, activeVariant) }
             )
         }
 
         // Full-Screen Live Wallpaper Preview Overlay
         uiState.previewLive?.let { live ->
+            val activeVariant = uiState.variantFor(live.id)
             FullScreenLivePreview(
                 item = live,
+                selectedVariant = activeVariant,
                 isActive = uiState.activeLiveId == live.id,
                 isFavorite = live.id in uiState.favoriteIds,
                 isDownloaded = live.id in uiState.downloadedIds,
+                onSelectVariant = { variant -> viewModel.selectItemColorVariant(live.id, variant) },
                 onClose = viewModel::closeLivePreview,
                 onToggleFavorite = { viewModel.toggleFavorite(live.id) },
-                onApplyLive = { viewModel.applyLiveWallpaper(live) },
-                onDownloadSnapshot = { viewModel.downloadLiveSnapshot(live) }
+                onApplyLive = { viewModel.applyLiveWallpaper(live, activeVariant) },
+                onDownloadSnapshot = { viewModel.downloadLiveSnapshot(live, activeVariant) }
             )
         }
 

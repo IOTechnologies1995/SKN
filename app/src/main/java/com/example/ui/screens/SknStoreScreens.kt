@@ -163,17 +163,18 @@ fun DiscoverScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SectionHeaderRow(
                         title = "HD Wallpapers",
-                        tag = "STATIC 4K · VECTOR",
-                        actionLabel = "View All",
+                        tag = "25 WALLS · COLOR VARIANTS",
+                        actionLabel = "View All 25",
                         onActionClick = { onNavigateTab(StoreTab.WALLPAPERS) }
                     )
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 20.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(filteredWalls.take(6), key = { it.id }) { wall ->
+                        items(filteredWalls.take(8), key = { it.id }) { wall ->
                             WallpaperGridCard(
                                 item = wall,
+                                variant = uiState.variantFor(wall.id),
                                 isFavorite = wall.id in uiState.favoriteIds,
                                 isDownloaded = wall.id in uiState.downloadedIds,
                                 onClick = { onOpenWallpaper(wall) },
@@ -192,17 +193,18 @@ fun DiscoverScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SectionHeaderRow(
                         title = "Live Shaders",
-                        tag = "60 FPS · REALTIME ENGINE",
-                        actionLabel = "View All",
+                        tag = "15 LIVE · 60 FPS ENGINE",
+                        actionLabel = "View All 15",
                         onActionClick = { onNavigateTab(StoreTab.LIVE) }
                     )
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 20.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(filteredLive, key = { it.id }) { live ->
+                        items(filteredLive.take(8), key = { it.id }) { live ->
                             LiveWallpaperGridCard(
                                 item = live,
+                                variant = uiState.variantFor(live.id),
                                 isActive = uiState.activeLiveId == live.id,
                                 isFavorite = live.id in uiState.favoriteIds,
                                 onClick = { onOpenLive(live) },
@@ -220,8 +222,8 @@ fun DiscoverScreen(
             item {
                 SectionHeaderRow(
                     title = "Signature Cyber Audio",
-                    tag = "RINGTONES & NOTIFICATIONS",
-                    actionLabel = "All 16 Tones",
+                    tag = "30 RINGTONES · 30 NOTIFICATIONS",
+                    actionLabel = "All 60 Tones",
                     onActionClick = { onNavigateTab(StoreTab.AUDIO) }
                 )
             }
@@ -381,7 +383,7 @@ fun WallpapersStoreScreen(
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "STATIC // 4K & VECTOR WALLPAPERS",
+                    text = "${filtered.size} WALLPAPERS · TAP ANY TO CUSTOMIZE COLORS",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -405,6 +407,7 @@ fun WallpapersStoreScreen(
         items(filtered, key = { it.id }) { wall ->
             WallpaperGridCard(
                 item = wall,
+                variant = uiState.variantFor(wall.id),
                 isFavorite = wall.id in uiState.favoriteIds,
                 isDownloaded = wall.id in uiState.downloadedIds,
                 onClick = { onOpenWallpaper(wall) },
@@ -463,12 +466,12 @@ fun LiveWallpapersStoreScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "SKN Real-Time Live Engine",
+                            text = "SKN Real-Time Live Engine (${filtered.size})",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Tap any live shader to preview full screen, apply directly to your launcher, or save an HD frame.",
+                            text = "Tap any live shader to preview full screen, switch between 8 color variations, apply live, or save an HD still.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -480,6 +483,7 @@ fun LiveWallpapersStoreScreen(
         items(filtered, key = { it.id }) { live ->
             LiveWallpaperGridCard(
                 item = live,
+                variant = uiState.variantFor(live.id),
                 isActive = uiState.activeLiveId == live.id,
                 isFavorite = live.id in uiState.favoriteIds,
                 onClick = { onOpenLive(live) },
@@ -728,6 +732,7 @@ fun VaultScreen(
                         items(savedWalls, key = { it.id }) { wall ->
                             WallpaperGridCard(
                                 item = wall,
+                                variant = uiState.variantFor(wall.id),
                                 isFavorite = wall.id in uiState.favoriteIds,
                                 isDownloaded = wall.id in uiState.downloadedIds,
                                 onClick = { onOpenWallpaper(wall) },
@@ -752,6 +757,7 @@ fun VaultScreen(
                         items(savedLive, key = { it.id }) { live ->
                             LiveWallpaperGridCard(
                                 item = live,
+                                variant = uiState.variantFor(live.id),
                                 isActive = uiState.activeLiveId == live.id,
                                 isFavorite = live.id in uiState.favoriteIds,
                                 onClick = { onOpenLive(live) },

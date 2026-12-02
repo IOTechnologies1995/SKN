@@ -67,10 +67,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import com.example.engine.ColorVariantFilter
 import com.example.engine.CyberWallpaperRenderer
+import com.example.engine.LiveShaderRenderer
 import com.example.model.AudioCategory
 import com.example.model.AudioToneItem
 import com.example.model.LiveWallpaperItem
+import com.example.model.WallpaperColorVariant
 import com.example.model.WallpaperItem
 import com.example.model.WallpaperSource
 import com.example.ui.theme.SknThemePreset
@@ -78,6 +83,7 @@ import com.example.ui.theme.SknThemePreset
 @Composable
 fun WallpaperVisual(
     item: WallpaperItem,
+    variant: WallpaperColorVariant = WallpaperColorVariant.ORIGINAL,
     modifier: Modifier = Modifier
 ) {
     when (val src = item.source) {
@@ -86,10 +92,14 @@ fun WallpaperVisual(
                 painter = painterResource(id = src.resId),
                 contentDescription = item.title,
                 contentScale = ContentScale.Crop,
+                colorFilter = ColorVariantFilter.composeColorFilterFor(variant),
                 modifier = modifier
             )
         }
         is WallpaperSource.Procedural -> {
+            val palette = remember(src, variant) {
+                ColorVariantFilter.resolveProceduralPalette(src, variant)
+            }
             Canvas(modifier = modifier) {
                 drawIntoCanvas { canvas ->
                     CyberWallpaperRenderer.drawProceduralWallpaper(
@@ -97,9 +107,9 @@ fun WallpaperVisual(
                         width = size.width,
                         height = size.height,
                         style = src.style,
-                        primary = src.primaryColor.toArgb(),
-                        secondary = src.secondaryColor.toArgb(),
-                        background = src.backgroundColor.toArgb()
+                        primary = palette.primary,
+                        secondary = palette.secondary,
+                        background = palette.background
                     )
                 }
             }
@@ -110,6 +120,7 @@ fun WallpaperVisual(
 @Composable
 fun LiveWallpaperCanvas(
     item: LiveWallpaperItem,
+    variant: WallpaperColorVariant = WallpaperColorVariant.ORIGINAL,
     modifier: Modifier = Modifier,
     xOffset: Float = 0.5f,
     touchX: Float = -1f,
@@ -128,16 +139,87 @@ fun LiveWallpaperCanvas(
 
     Canvas(modifier = modifier) {
         drawIntoCanvas { canvas ->
-            CyberWallpaperRenderer.drawLiveShaderFrame(
+            LiveShaderRenderer.drawLiveShaderFrame(
                 canvas = canvas.nativeCanvas,
                 width = size.width,
                 height = size.height,
                 item = item,
+                variant = variant,
                 timeSeconds = timeSec,
                 xOffset = xOffset,
                 touchX = touchX,
                 touchY = touchY
             )
+        }
+    }
+}
+
+@Composable
+fun ColorVariantSelectorStrip(
+    selectedVariant: WallpaperColorVariant,
+    originalAccent: Color,
+    onSelectVariant: (WallpaperColorVariant) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "COLOR VARIATION",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color(0xFFB5C4D4)
+            )
+            Text(
+                text = "· ${selectedVariant.label.uppercase()}",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selectedVariant == WallpaperColorVariant.ORIGINAL) originalAccent else selectedVariant.primaryColor
+            )
+        }
+
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items(WallpaperColorVariant.entries) { variant ->
+                val isSelected = variant == selectedVariant
+                val swatchColor = if (variant == WallpaperColorVariant.ORIGINAL) originalAccent else variant.primaryColor
+                Surface(
+                    onClick = { onSelectVariant(variant) },
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isSelected) Color(0xE6141C26) else Color(0x9907090C),
+                    border = BorderStroke(
+                        width = if (isSelected) 1.8.dp else 1.dp,
+                        color = if (isSelected) swatchColor else Color.White.copy(alpha = 0.22f)
+                    ),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("color_variant_${variant.id}")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(14.dp)
+                                .clip(CircleShape)
+                                .background(swatchColor)
+                                .border(1.dp, Color.White.copy(alpha = 0.65f), CircleShape)
+                        )
+                        Text(
+                            text = variant.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (isSelected) Color.White else Color(0xFFC2CFD9)
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -316,12 +398,14 @@ fun SectionHeaderRow(
 @Composable
 fun WallpaperGridCard(
     item: WallpaperItem,
+    variant: WallpaperColorVariant = WallpaperColorVariant.ORIGINAL,
     isFavorite: Boolean,
     isDownloaded: Boolean,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val activeAccent = if (variant == WallpaperColorVariant.ORIGINAL) item.accentColor else variant.primaryColor
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
@@ -337,6 +421,7 @@ fun WallpaperGridCard(
         Box(modifier = Modifier.fillMaxSize()) {
             WallpaperVisual(
                 item = item,
+                variant = variant,
                 modifier = Modifier.fillMaxSize()
             )
 
@@ -369,12 +454,16 @@ fun WallpaperGridCard(
                 Surface(
                     shape = RoundedCornerShape(6.dp),
                     color = Color(0xB307090C),
-                    border = BorderStroke(0.5.dp, item.accentColor.copy(alpha = 0.55f))
+                    border = BorderStroke(0.5.dp, activeAccent.copy(alpha = 0.55f))
                 ) {
                     Text(
-                        text = if (isDownloaded) "SAVED" else item.category.uppercase(),
+                        text = when {
+                            variant != WallpaperColorVariant.ORIGINAL -> variant.label.uppercase()
+                            isDownloaded -> "SAVED"
+                            else -> item.category.uppercase()
+                        },
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isDownloaded) item.accentColor else Color(0xFFF4F7FA),
+                        color = if (isDownloaded || variant != WallpaperColorVariant.ORIGINAL) activeAccent else Color(0xFFF4F7FA),
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                     )
                 }
@@ -391,7 +480,7 @@ fun WallpaperGridCard(
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                         contentDescription = "Favorite ${item.title}",
-                        tint = if (isFavorite) item.accentColor else Color.White,
+                        tint = if (isFavorite) activeAccent else Color.White,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -424,12 +513,14 @@ fun WallpaperGridCard(
 @Composable
 fun LiveWallpaperGridCard(
     item: LiveWallpaperItem,
+    variant: WallpaperColorVariant = WallpaperColorVariant.ORIGINAL,
     isActive: Boolean,
     isFavorite: Boolean,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val activeAccent = if (variant == WallpaperColorVariant.ORIGINAL) item.primaryColor else variant.primaryColor
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
@@ -445,6 +536,7 @@ fun LiveWallpaperGridCard(
         Box(modifier = Modifier.fillMaxSize()) {
             LiveWallpaperCanvas(
                 item = item,
+                variant = variant,
                 modifier = Modifier.fillMaxSize()
             )
 
@@ -484,11 +576,15 @@ fun LiveWallpaperGridCard(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
-                                .background(if (isActive) MaterialTheme.colorScheme.onPrimary else item.primaryColor)
+                                .background(if (isActive) MaterialTheme.colorScheme.onPrimary else activeAccent)
                         )
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
-                            text = if (isActive) "ACTIVE" else "LIVE",
+                            text = when {
+                                isActive -> "ACTIVE"
+                                variant != WallpaperColorVariant.ORIGINAL -> variant.label.uppercase()
+                                else -> "LIVE"
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isActive) MaterialTheme.colorScheme.onPrimary else Color.White
                         )
@@ -507,7 +603,7 @@ fun LiveWallpaperGridCard(
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                         contentDescription = "Favorite ${item.title}",
-                        tint = if (isFavorite) item.primaryColor else Color.White,
+                        tint = if (isFavorite) activeAccent else Color.White,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -529,7 +625,7 @@ fun LiveWallpaperGridCard(
                 Text(
                     text = item.fpsLabel,
                     style = MaterialTheme.typography.labelSmall,
-                    color = item.primaryColor
+                    color = activeAccent
                 )
             }
         }

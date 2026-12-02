@@ -65,13 +65,15 @@ class SknLiveWallpaperService : WallpaperService() {
                 canvas = holder.lockCanvas()
                 if (canvas != null) {
                     val liveId = SknPreferences.getActiveLiveIdSync(this@SknLiveWallpaperService)
+                    val variant = SknPreferences.getActiveLiveVariantSync(this@SknLiveWallpaperService)
                     val item = SknCatalog.findLiveById(liveId)
                     val elapsedSec = (SystemClock.uptimeMillis() - startTimeMs) / 1000f
-                    CyberWallpaperRenderer.drawLiveShaderFrame(
+                    LiveShaderRenderer.drawLiveShaderFrame(
                         canvas = canvas,
                         width = canvas.width.toFloat(),
                         height = canvas.height.toFloat(),
                         item = item,
+                        variant = variant,
                         timeSeconds = elapsedSec,
                         xOffset = xOffset,
                         touchX = touchX,
