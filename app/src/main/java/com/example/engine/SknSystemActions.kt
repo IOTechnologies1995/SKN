@@ -129,6 +129,32 @@ object SknSystemActions {
         }
     }
 
+    suspend fun shareAppTone(context: Context, item: AudioToneItem, link: Boolean): SystemActionResult {
+        return runCatching {
+            val uri = withContext(Dispatchers.IO) {
+                val dir = File(context.cacheDir, "shared_tones").apply { mkdirs() }
+                val file = File(dir, java.util.UUID.randomUUID().toString() + ".wav")
+                file.writeBytes(CyberAudioSynthesizer.synthesizeWavBytes(item))
+                androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".tones", file)
+            }
+            val pkg = if (link) "com.aistudio.linkdialer.qvkmpx" else "com.aistudio.beam.rxqmtv"
+            val action = if (link) "com.link.action.SET_RINGTONE" else "com.beam.action.SET_NOTIFICATION_TONE"
+            val intent = Intent(action).apply {
+                setPackage(pkg)
+                setDataAndType(uri, "audio/wav")
+                clipData = android.content.ClipData.newRawUri(item.title, uri)
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra("tone_title", item.title)
+                putExtra("source_app", "SKN")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            SystemActionResult.Success("Opening " + if (link) "LINK" else "BEAM")
+        }.getOrElse {
+            SystemActionResult.Error("Install or update " + if (link) "LINK" else "BEAM")
+        }
+    }
+
     fun openWriteSettingsScreen(context: Context) {
         val intent = Intent(
             Settings.ACTION_MANAGE_WRITE_SETTINGS,

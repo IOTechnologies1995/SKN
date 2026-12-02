@@ -229,6 +229,12 @@ class SknViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun applyAppTone(item: AudioToneItem, link: Boolean) {
+        viewModelScope.launch {
+            handleActionResult(SknSystemActions.shareAppTone(getApplication(), item, link))
+        }
+    }
+
     fun applyAudioTone(item: AudioToneItem) {
         viewModelScope.launch {
             _uiState.update { it.copy(busyActionLabel = "Applying ${item.title}…") }

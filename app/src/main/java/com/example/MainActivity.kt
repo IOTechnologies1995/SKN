@@ -113,6 +113,22 @@ class MainActivity : ComponentActivity() {
 private fun SknStoreRoot(viewModel: SknViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    var selectedTone by remember { mutableStateOf<com.example.model.AudioToneItem?>(null) }
+    selectedTone?.let { tone ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { selectedTone = null },
+            title = { Text("Apply " + tone.title) },
+            text = {
+                Column {
+                    androidx.compose.material3.TextButton(onClick = { selectedTone = null; viewModel.applyAudioTone(tone) }) { Text("Android default sound") }
+                    androidx.compose.material3.TextButton(onClick = { selectedTone = null; viewModel.applyAppTone(tone, true) }) { Text("LINK incoming ringtone") }
+                    androidx.compose.material3.TextButton(onClick = { selectedTone = null; viewModel.applyAppTone(tone, false) }) { Text("BEAM notification tone") }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { selectedTone = null }) { Text("Cancel") } }
+        )
+    }
 
     LaunchedEffect(uiState.snackbarMessage) {
         val msg = uiState.snackbarMessage ?: return@LaunchedEffect
@@ -284,7 +300,7 @@ private fun SknStoreRoot(viewModel: SknViewModel) {
                                 onNavigateTab = viewModel::selectTab,
                                 onToggleFavorite = viewModel::toggleFavorite,
                                 onPlayAudio = viewModel::toggleAudioPreview,
-                                onApplyAudio = viewModel::applyAudioTone,
+                                onApplyAudio = { selectedTone = it },
                                 onDownloadAudio = viewModel::downloadAudioTone
                             )
 
@@ -310,7 +326,7 @@ private fun SknStoreRoot(viewModel: SknViewModel) {
                                 audioTones = viewModel.audioTones,
                                 onSelectCategory = viewModel::selectAudioCategory,
                                 onPlayToggle = viewModel::toggleAudioPreview,
-                                onApply = viewModel::applyAudioTone,
+                                onApply = { selectedTone = it },
                                 onDownload = viewModel::downloadAudioTone,
                                 onToggleFavorite = viewModel::toggleFavorite
                             )
@@ -326,7 +342,7 @@ private fun SknStoreRoot(viewModel: SknViewModel) {
                                 onOpenLive = viewModel::openLivePreview,
                                 onToggleFavorite = viewModel::toggleFavorite,
                                 onPlayAudio = viewModel::toggleAudioPreview,
-                                onApplyAudio = viewModel::applyAudioTone,
+                                onApplyAudio = { selectedTone = it },
                                 onDownloadAudio = viewModel::downloadAudioTone,
                                 onBrowseDiscover = { viewModel.selectTab(StoreTab.DISCOVER) }
                             )
