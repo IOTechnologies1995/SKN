@@ -11,6 +11,10 @@
         android:name="android.software.live_wallpaper"
         android:required="false" />
 
+    <queries>
+        <package android:name="com.aistudio.linkdialer.qvkmpx" />
+        <package android:name="com.aistudio.beam.rxqmtv" />
+    </queries>
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -20,6 +24,10 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplication">
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.tones" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/skn_tone_paths" />
+        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true"
