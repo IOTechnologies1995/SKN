@@ -46,7 +46,7 @@ data class SknUiState(
 class SknViewModel(application: Application) : AndroidViewModel(application) {
 
     private val preferences = SknPreferences(application)
-    private val audioPlayer = SknAudioPreviewPlayer()
+    private val audioPlayer = SknAudioPreviewPlayer(application)
 
     private val _uiState = MutableStateFlow(SknUiState())
     val uiState: StateFlow<SknUiState> = _uiState.asStateFlow()

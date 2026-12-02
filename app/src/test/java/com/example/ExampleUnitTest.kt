@@ -1,16 +1,25 @@
 package com.example
 
-import org.junit.Assert.*
+import com.example.data.SknCatalog
+import com.example.engine.CyberAudioSynthesizer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
-/**
- * Example local unit test, which will execute on the development machine (host).
- *
- * See [testing documentation](http://d.android.com/tools/testing).
- */
 class ExampleUnitTest {
-  @Test
-  fun addition_isCorrect() {
-    assertEquals(4, 2 + 2)
-  }
+    @Test
+    fun allCatalogAudioTonesSynthesizeValidAudibleWav() {
+        for (tone in SknCatalog.audioTones) {
+            val pcm = CyberAudioSynthesizer.synthesizePcm(tone)
+            val peak = pcm.maxOf { abs(it.toInt()) }
+            assertTrue("Expected audible peak for ${tone.id}, got $peak", peak > 5000)
+
+            val wav = CyberAudioSynthesizer.synthesizeWavBytes(tone)
+            assertTrue("WAV too short for ${tone.id}", wav.size > 44)
+            assertEquals("RIFF", String(wav, 0, 4, Charsets.US_ASCII))
+            assertEquals("WAVE", String(wav, 8, 4, Charsets.US_ASCII))
+            assertEquals("data", String(wav, 36, 4, Charsets.US_ASCII))
+        }
+    }
 }
