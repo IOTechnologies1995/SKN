@@ -1,0 +1,41 @@
+<resources>
+    <string name="app_name">SKN</string>
+    <string name="live_wallpaper_label">SKN Live Engine</string>
+    <string name="live_wallpaper_description">Real-time SL8 OS reactive cyber live wallpaper powered by SKN.</string>
+
+    <string name="brand_subtitle">SL8 OS STORE</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_walls">Walls</string>
+    <string name="nav_live">Live</string>
+    <string name="nav_audio">Audio</string>
+    <string name="nav_vault">Vault</string>
+
+    <string name="search_placeholder">Search wallpapers, live, tones…</string>
+    <string name="action_set_wallpaper">Set Wallpaper</string>
+    <string name="action_set_live">Set Live Wallpaper</string>
+    <string name="action_set_ringtone">Set Ringtone</string>
+    <string name="action_set_notification">Set Notification</string>
+    <string name="action_download">Download</string>
+    <string name="action_downloaded">Saved</string>
+    <string name="action_preview_play">Preview Tone</string>
+    <string name="action_preview_stop">Stop Preview</string>
+    <string name="action_close">Close</string>
+    <string name="action_favorite">Toggle Favorite</string>
+    <string name="action_themes">Switch Theme</string>
+
+    <string name="dialog_wallpaper_target_title">Apply Wallpaper</string>
+    <string name="dialog_wallpaper_home">Home Screen</string>
+    <string name="dialog_wallpaper_lock">Lock Screen</string>
+    <string name="dialog_wallpaper_both">Home &amp; Lock Screens</string>
+
+    <string name="dialog_write_settings_title">Allow System Audio Access</string>
+    <string name="dialog_write_settings_body">To apply ringtones and notification tones directly from SKN, Android requires permission to modify system settings. You can also download any tone to your device anytime.</string>
+    <string name="dialog_open_settings">Open Settings</string>
+    <string name="dialog_download_instead">Download Instead</string>
+
+    <string name="empty_vault_title">Vault Is Empty</string>
+    <string name="empty_vault_subtitle">Bookmark wallpapers, live shaders, or cyber tones to build your SL8 loadout.</string>
+
+    <string name="boot_tagline">Re-Defining the User</string>
+    <string name="boot_footer">Designed by IO TechTronix 2026</string>
+</resources>

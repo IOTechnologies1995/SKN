@@ -1,0 +1,6 @@
+{
+  "name": "SKN",
+  "description": "SL8 OS cyber personalization store for HD wallpapers, live wallpapers, ringtones, and notification tones with switchable cyber themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
