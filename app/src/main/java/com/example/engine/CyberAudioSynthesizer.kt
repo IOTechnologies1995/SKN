@@ -18,6 +18,7 @@ import java.io.FileOutputStream
 import kotlin.coroutines.coroutineContext
 import kotlin.math.PI
 import kotlin.math.exp
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.tanh
 
@@ -28,37 +29,80 @@ object CyberAudioSynthesizer {
         val recipe = item.recipe
         val totalSamples = (item.durationSec * SAMPLE_RATE).toInt().coerceAtLeast(SAMPLE_RATE / 4)
         val mix = DoubleArray(totalSamples)
+        val dt = 1.0 / SAMPLE_RATE
 
         for (ev in recipe.notes) {
             val startIdx = (ev.startSec * SAMPLE_RATE).toInt().coerceIn(0, totalSamples - 1)
             val lenSamples = (ev.durationSec * SAMPLE_RATE).toInt().coerceAtLeast(1)
             val endIdx = (startIdx + lenSamples).coerceAtMost(totalSamples)
-            val attackSamples = (0.008 * SAMPLE_RATE).toInt().coerceAtLeast(1)
-            val releaseStart = (lenSamples * 0.65).toInt()
+            val attackSamples = (ev.attackSec * SAMPLE_RATE).toInt().coerceAtLeast(1)
+            val releaseStart = (lenSamples * 0.68).toInt()
+
+            val fStart = ev.freqHz.coerceAtLeast(24.0)
+            val fEnd = (ev.freqEndHz ?: ev.freqHz).coerceAtLeast(24.0)
+            val hasGlide = ev.freqEndHz != null && ev.freqEndHz != ev.freqHz
+            val glideRatio = if (hasGlide) fEnd / fStart else 1.0
+
+            val hasDetune = ev.detuneCents != 0.0
+            val detuneFactor = if (hasDetune) 2.0.pow(ev.detuneCents / 1200.0) else 1.0
+
+            var phaseMain = 0.0
+            var phaseDetune = 0.0
+            var phaseMod = 0.0
+            var phaseSub = 0.0
 
             for (i in startIdx until endIdx) {
                 val localIdx = i - startIdx
-                val t = localIdx.toDouble() / SAMPLE_RATE
+                val t = localIdx * dt
+                val norm = localIdx.toDouble() / lenSamples.toDouble()
+
                 val env = when {
                     localIdx < attackSamples -> localIdx.toDouble() / attackSamples
                     localIdx > releaseStart -> {
                         val relProg = (localIdx - releaseStart).toDouble() / (lenSamples - releaseStart).coerceAtLeast(1)
-                        (1.0 - relProg).coerceIn(0.0, 1.0) * exp(-t * (recipe.decayRate + 0.8))
+                        (1.0 - relProg).coerceIn(0.0, 1.0) * exp(-t * (recipe.decayRate + 0.7))
                     }
                     else -> exp(-t * recipe.decayRate)
                 }
 
-                val mod = sin(2.0 * PI * ev.freqHz * ev.fmRatio * t) * ev.fmIndex * exp(-t * 5.0)
-                val carrier = sin(2.0 * PI * ev.freqHz * t + mod)
-                val shimmer = recipe.shimmerGain * sin(2.0 * PI * ev.freqHz * 2.0 * t)
-                val sub = ev.subOctave * sin(2.0 * PI * (ev.freqHz * 0.5) * t)
-                mix[i] += (carrier + shimmer + sub) * env * ev.gain
+                val instFreq = if (hasGlide) fStart * glideRatio.pow(norm) else fStart
+                val omega = 2.0 * PI * instFreq * dt
+                phaseMain += omega
+                phaseMod += omega * ev.fmRatio
+                phaseSub += omega * 0.5
+
+                val mod = sin(phaseMod) * ev.fmIndex * exp(-t * 4.8)
+                var sample = sin(phaseMain + mod)
+
+                if (hasDetune) {
+                    phaseDetune += omega * detuneFactor
+                    sample = sample * 0.65 + sin(phaseDetune + mod * 0.5) * 0.45
+                }
+                if (ev.harmonicMix > 0.0) {
+                    sample += ev.harmonicMix * sin(phaseMain * 3.0) * exp(-t * 6.5)
+                }
+                if (recipe.shimmerGain > 0.0) {
+                    sample += recipe.shimmerGain * sin(phaseMain * 2.0)
+                }
+                if (ev.subOctave > 0.0) {
+                    sample += ev.subOctave * sin(phaseSub)
+                }
+
+                mix[i] += sample * env * ev.gain
             }
         }
 
         val delaySamples = (recipe.delaySec * SAMPLE_RATE).toInt().coerceIn(1, totalSamples - 1)
         for (i in delaySamples until totalSamples) {
             mix[i] += mix[i - delaySamples] * recipe.delayFeedback
+        }
+
+        if (recipe.echo2Sec > 0.01) {
+            val delay2Samples = (recipe.echo2Sec * SAMPLE_RATE).toInt().coerceIn(1, totalSamples - 1)
+            val fb2 = (recipe.delayFeedback * 0.55).coerceIn(0.05, 0.35)
+            for (i in delay2Samples until totalSamples) {
+                mix[i] += mix[i - delay2Samples] * fb2
+            }
         }
 
         val fadeSamples = (0.04 * SAMPLE_RATE).toInt().coerceAtMost(totalSamples / 4)
@@ -143,7 +187,7 @@ class SknAudioPreviewPlayer(private val context: Context) {
         item: AudioToneItem,
         onProgress: (Float) -> Unit
     ): Boolean {
-        val cacheFile = File(context.cacheDir, "skn_preview_v2_${item.id}.wav")
+        val cacheFile = File(context.cacheDir, "skn_preview_v3_${item.id}.wav")
         val fileReady = runCatching {
             if (!cacheFile.exists() || cacheFile.length() <= 44L) {
                 val wavBytes = CyberAudioSynthesizer.synthesizeWavBytes(item)

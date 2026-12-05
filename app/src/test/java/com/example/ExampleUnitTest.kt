@@ -4,8 +4,10 @@ import com.example.data.SknAudioCatalog
 import com.example.data.SknCatalog
 import com.example.engine.CyberAudioSynthesizer
 import com.example.model.AudioCategory
+import com.example.model.LiveWallpaperShader
 import com.example.model.WallpaperColorVariant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -26,6 +28,14 @@ class ExampleUnitTest {
         assertEquals(60, SknCatalog.audioTones.map { it.id }.toSet().size)
         assertEquals(25, SknCatalog.wallpapers.map { it.id }.toSet().size)
         assertEquals(15, SknCatalog.liveWallpapers.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun cyberAuroraRibbonLiveWallpaperIsPreserved() {
+        val aurora = SknCatalog.liveWallpapers.firstOrNull { it.title == "Cyber Aurora Ribbon" }
+        assertNotNull("Cyber Aurora Ribbon must be preserved", aurora)
+        assertEquals("live_14_digital_aurora", aurora?.id)
+        assertEquals(LiveWallpaperShader.DIGITAL_AURORA, aurora?.shader)
     }
 
     @Test

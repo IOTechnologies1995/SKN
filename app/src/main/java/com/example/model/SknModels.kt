@@ -114,27 +114,27 @@ enum class WallpaperColorVariant(
 }
 
 enum class ProceduralWallStyle {
-    SL8_BLUEPRINT_GRID,
-    CARBON_ISO_WAVE,
-    HEX_ARMOR_CORE,
-    MONOLITH_STEALTH,
-    AMBER_REACTOR,
-    CRIMSON_BLADE,
-    PHOSPHOR_MATRIX,
-    ULTRAVIOLET_PRISM,
-    ORBITAL_RADAR,
-    CIRCUIT_CONDUIT,
-    NEON_CANYON,
-    CYBER_SOLAR_DISC,
-    SHATTER_POLY,
-    VECTOR_TUNNEL,
-    SONAR_CONCENTRIC,
-    DATA_PILLARS,
-    CRYSTAL_LATTICE,
-    HORIZON_LASER,
-    CHEVRON_ARMOR,
-    QUANTUM_GYRO,
-    TITANIUM_WEAVE
+    KINETIC_MOIRE,
+    GRAVITY_WELL,
+    HOLO_TOPOGRAPHY,
+    PLASMA_FILAMENT,
+    ZERO_G_SPHERES,
+    CHROME_KALEIDOSCOPE,
+    PULSE_WAVEGUIDE,
+    CYBER_KINTSUGI,
+    AETHER_PORTAL,
+    FRACTAL_PYLON,
+    STELLAR_DRIFT,
+    LIQUID_RIBBONS,
+    TACTICAL_COMPASS,
+    PRISM_CAUSTICS,
+    ISOMETRIC_CITY,
+    WARP_HORIZON,
+    AUDIO_MANDALA,
+    FROST_ORIGAMI,
+    OBSIDIAN_ECLIPSE,
+    LASER_LATTICE,
+    SOLAR_FLARE_RING
 }
 
 sealed class WallpaperSource {
@@ -160,21 +160,21 @@ data class WallpaperItem(
 )
 
 enum class LiveWallpaperShader {
-    CYBER_GRID_HORIZON,
-    ORBITAL_HUD_CORE,
-    DATA_STREAM_SL8,
-    QUANTUM_WAVEFIELD,
-    HEX_PULSE_LATTICE,
-    FROST_PRISM_DRIFT,
-    CYBER_TUNNEL_WARP,
-    NEURAL_CONSTELLATION,
-    SONAR_RADAR_SWEEP,
-    AUDIO_SPECTRUM_BARS,
-    CIRCUIT_PULSE_TRACES,
-    PARTICLE_VORTEX,
-    CHEVRON_VELOCITY,
     DIGITAL_AURORA,
-    MATRIX_GLYPH_CELLS
+    LIQUID_MERCURY_BLOB,
+    HYPER_STARFIELD,
+    BIOLUM_JELLY_TENDRILS,
+    GRAVITY_ORBIT_SWARM,
+    KALEIDO_PRISM_SPIN,
+    CYBER_RAIN_RIPPLES,
+    DNA_DOUBLE_HELIX,
+    PLASMA_ELECTRIC_ARCS,
+    SOLAR_CORONA_ECLIPSE,
+    HOLO_TOPO_TERRAIN,
+    PENDULUM_WAVE_SYNC,
+    FIREFLY_NEURAL_DRIFT,
+    KINETIC_RING_PORTAL,
+    FROST_CRYSTAL_SNOW
 }
 
 data class LiveWallpaperItem(
@@ -197,7 +197,11 @@ data class SynthNote(
     val gain: Double = 0.60,
     val fmIndex: Double = 1.2,
     val fmRatio: Double = 2.0,
-    val subOctave: Double = 0.22
+    val subOctave: Double = 0.22,
+    val freqEndHz: Double? = null,
+    val detuneCents: Double = 0.0,
+    val harmonicMix: Double = 0.0,
+    val attackSec: Double = 0.008
 )
 
 data class ToneSynthRecipe(
@@ -205,7 +209,8 @@ data class ToneSynthRecipe(
     val delaySec: Double = 0.145,
     val delayFeedback: Double = 0.24,
     val shimmerGain: Double = 0.22,
-    val decayRate: Double = 2.4
+    val decayRate: Double = 2.4,
+    val echo2Sec: Double = 0.0
 )
 
 data class AudioToneItem(

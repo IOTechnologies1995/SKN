@@ -19,9 +19,11 @@ import com.example.model.WallpaperSource
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.hypot
+import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 object CyberWallpaperRenderer {
 
@@ -102,449 +104,507 @@ object CyberWallpaperRenderer {
 
         paint.shader = RadialGradient(
             width * 0.5f,
-            height * 0.54f,
+            height * 0.52f,
             width * 0.95f,
-            intArrayOf(withAlpha(primary, 52), withAlpha(primary, 12), AndroidColor.TRANSPARENT),
-            floatArrayOf(0f, 0.55f, 1f),
+            intArrayOf(withAlpha(primary, 48), withAlpha(primary, 10), AndroidColor.TRANSPARENT),
+            floatArrayOf(0f, 0.52f, 1f),
             Shader.TileMode.CLAMP
         )
         canvas.drawRect(0f, 0f, width, height, paint)
         paint.shader = null
 
         when (style) {
-            ProceduralWallStyle.SL8_BLUEPRINT_GRID -> drawBlueprintGrid(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.CARBON_ISO_WAVE -> drawCarbonIsoWave(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.HEX_ARMOR_CORE -> drawHexArmorCore(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.MONOLITH_STEALTH -> drawMonolithStealth(canvas, width, height, primary, secondary, background)
-            ProceduralWallStyle.AMBER_REACTOR -> drawReactorRings(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.CRIMSON_BLADE -> drawStealthBlades(canvas, width, height, primary, secondary, background)
-            ProceduralWallStyle.PHOSPHOR_MATRIX -> drawPhosphorBlocks(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.ULTRAVIOLET_PRISM -> drawPrismWaves(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.ORBITAL_RADAR -> drawOrbitalRadar(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.CIRCUIT_CONDUIT -> drawCircuitConduit(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.NEON_CANYON -> drawNeonCanyon(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.CYBER_SOLAR_DISC -> drawCyberSolarDisc(canvas, width, height, primary, secondary, background)
-            ProceduralWallStyle.SHATTER_POLY -> drawShatterPoly(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.VECTOR_TUNNEL -> drawVectorTunnel(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.SONAR_CONCENTRIC -> drawSonarConcentric(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.DATA_PILLARS -> drawDataPillars(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.CRYSTAL_LATTICE -> drawCrystalLattice(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.HORIZON_LASER -> drawHorizonLaser(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.CHEVRON_ARMOR -> drawChevronArmor(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.QUANTUM_GYRO -> drawQuantumGyro(canvas, width, height, primary, secondary)
-            ProceduralWallStyle.TITANIUM_WEAVE -> drawTitaniumWeave(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.KINETIC_MOIRE -> drawKineticMoire(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.GRAVITY_WELL -> drawGravityWell(canvas, width, height, primary, secondary, background)
+            ProceduralWallStyle.HOLO_TOPOGRAPHY -> drawHoloTopography(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.PLASMA_FILAMENT -> drawPlasmaFilament(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.ZERO_G_SPHERES -> drawZeroGSpheres(canvas, width, height, primary, secondary, background)
+            ProceduralWallStyle.CHROME_KALEIDOSCOPE -> drawChromeKaleidoscope(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.PULSE_WAVEGUIDE -> drawPulseWaveguide(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.CYBER_KINTSUGI -> drawCyberKintsugi(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.AETHER_PORTAL -> drawAetherPortal(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.FRACTAL_PYLON -> drawFractalPylon(canvas, width, height, primary, secondary, background)
+            ProceduralWallStyle.STELLAR_DRIFT -> drawStellarDrift(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.LIQUID_RIBBONS -> drawLiquidRibbons(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.TACTICAL_COMPASS -> drawTacticalCompass(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.PRISM_CAUSTICS -> drawPrismCaustics(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.ISOMETRIC_CITY -> drawIsometricCity(canvas, width, height, primary, secondary, background)
+            ProceduralWallStyle.WARP_HORIZON -> drawWarpHorizon(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.AUDIO_MANDALA -> drawAudioMandala(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.FROST_ORIGAMI -> drawFrostOrigami(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.OBSIDIAN_ECLIPSE -> drawObsidianEclipse(canvas, width, height, primary, secondary, background)
+            ProceduralWallStyle.LASER_LATTICE -> drawLaserLattice(canvas, width, height, primary, secondary)
+            ProceduralWallStyle.SOLAR_FLARE_RING -> drawSolarFlareRing(canvas, width, height, primary, secondary, background)
         }
     }
 
-    private fun drawBlueprintGrid(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = withAlpha(primary, 30)
-            strokeWidth = (w * 0.0022f).coerceAtLeast(1f)
+    private fun drawKineticMoire(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = (w * 0.0028f).coerceAtLeast(1f) }
+        val c1x = w * 0.36f; val c1y = h * 0.44f
+        val c2x = w * 0.64f; val c2y = h * 0.58f
+        for (i in 1..28) {
+            val r = w * 0.042f * i
+            p.color = withAlpha(primary, (185 - i * 4).coerceAtLeast(28))
+            canvas.drawCircle(c1x, c1y, r, p)
+            p.color = withAlpha(secondary, (140 - i * 3).coerceAtLeast(22))
+            canvas.drawCircle(c2x, c2y, r, p)
         }
-        val step = w / 10f
-        var x = 0f
-        while (x <= w) { canvas.drawLine(x, 0f, x, h, gridPaint); x += step }
-        var y = 0f
-        while (y <= h) { canvas.drawLine(0f, y, w, y, gridPaint); y += step }
-
-        val cx = w * 0.5f; val cy = h * 0.54f
-        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; color = withAlpha(primary, 155); strokeWidth = w * 0.0045f
-        }
-        canvas.drawCircle(cx, cy, w * 0.34f, ringPaint)
-        ringPaint.color = withAlpha(secondary, 115); ringPaint.strokeWidth = w * 0.0025f
-        canvas.drawCircle(cx, cy, w * 0.44f, ringPaint)
-
-        val r = w * 0.38f
-        val path = Path().apply {
-            moveTo(cx, cy - r); lineTo(cx + r, cy); lineTo(cx, cy + r); lineTo(cx - r, cy); close()
-        }
-        canvas.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; color = primary; strokeWidth = w * 0.006f
-        })
-        val accent = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = secondary; strokeWidth = w * 0.004f }
-        canvas.drawLine(cx - w * 0.48f, cy, cx - w * 0.14f, cy, accent)
-        canvas.drawLine(cx + w * 0.14f, cy, cx + w * 0.48f, cy, accent)
-        canvas.drawLine(cx, cy - h * 0.25f, cx, cy - w * 0.14f, accent)
-        canvas.drawLine(cx, cy + w * 0.14f, cx, cy + h * 0.25f, accent)
-        canvas.drawCircle(cx, cy, w * 0.024f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primary })
+        val dot = Paint(Paint.ANTI_ALIAS_FLAG)
+        dot.color = primary; canvas.drawCircle(c1x, c1y, w * 0.022f, dot)
+        dot.color = secondary; canvas.drawCircle(c2x, c2y, w * 0.018f, dot)
     }
 
-    private fun drawCarbonIsoWave(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
-        val layers = 26
-        for (i in 0 until layers) {
-            val frac = i / (layers - 1f)
-            val baseY = h * (0.34f + frac * 0.56f)
+    private fun drawGravityWell(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int, bg: Int) {
+        val cx = w * 0.5f; val cy = h * 0.52f
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = (w * 0.0032f).coerceAtLeast(1.2f) }
+        val grid = 14
+        for (row in 0..grid) {
             val path = Path()
-            for (s in 0..64) {
-                val t = s / 64f
-                val x = t * w
-                val wave = sin(t * PI * 3.0 + i * 0.35) * h * 0.032f + cos(t * PI * 5.0 - i * 0.2) * h * 0.015f
-                val y = baseY + wave.toFloat()
+            val y0 = h * (0.20f + (row.toFloat() / grid) * 0.68f)
+            for (s in 0..48) {
+                val x = (s / 48f) * w
+                val d = hypot(x - cx, y0 - cy) / (w * 0.42f)
+                val pull = exp((-d * d * 1.4).toDouble()).toFloat() * h * 0.16f
+                val y = y0 + pull
                 if (s == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
-            val isHero = i == 9 || i == 10 || i == 17
-            linePaint.color = if (isHero) withAlpha(primary, if (i == 10) 245 else 145) else withAlpha(secondary, (30 + frac * 80).toInt())
-            linePaint.strokeWidth = if (isHero) w * 0.007f else w * 0.0026f
-            canvas.drawPath(path, linePaint)
+            line.color = if (row % 3 == 0) withAlpha(primary, 200) else withAlpha(secondary, 80)
+            canvas.drawPath(path, line)
         }
-    }
-
-    private fun drawHexArmorCore(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val hexRadius = w * 0.092f
-        val hexHeight = (sqrt(3.0) * hexRadius).toFloat()
-        val dx = hexRadius * 1.5f
-        val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.004f }
-        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        val cx = w * 0.5f; val cy = h * 0.52f; val maxDist = hypot(w * 0.65f, h * 0.45f)
-
-        var col = -1
-        while (col * dx < w + hexRadius * 2) {
-            var row = -1
-            while (row * hexHeight < h + hexHeight * 2) {
-                val x = col * dx
-                val y = row * hexHeight + if (col % 2 == 0) 0f else hexHeight * 0.5f
-                val proximity = (1f - (hypot(x - cx, y - cy) / maxDist)).coerceIn(0f, 1f)
-                val path = createHexPath(x, y, hexRadius * 0.91f)
-                if (proximity > 0.62f) {
-                    fillPaint.color = withAlpha(primary, ((proximity - 0.6f) * 140).toInt())
-                    canvas.drawPath(path, fillPaint)
-                }
-                strokePaint.color = if (proximity > 0.72f) withAlpha(primary, (110 + proximity * 145).toInt()) else withAlpha(secondary, (18 + proximity * 55).toInt())
-                canvas.drawPath(path, strokePaint)
-                row++
+        for (col in 0..10) {
+            val path = Path()
+            val x0 = (col / 10f) * w
+            for (s in 0..48) {
+                val y = h * (0.20f + (s / 48f) * 0.68f)
+                val d = hypot(x0 - cx, y - cy) / (w * 0.42f)
+                val pull = exp((-d * d * 1.4).toDouble()).toFloat()
+                val x = x0 + (cx - x0) * pull * 0.48f
+                val yy = y + pull * h * 0.16f
+                if (s == 0) path.moveTo(x, yy) else path.lineTo(x, yy)
             }
-            col++
+            line.color = withAlpha(primary, 95)
+            canvas.drawPath(path, line)
+        }
+        canvas.drawCircle(cx, cy + h * 0.12f, w * 0.09f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg })
+        canvas.drawCircle(cx, cy + h * 0.12f, w * 0.092f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; color = primary; strokeWidth = w * 0.008f
+        })
+    }
+
+    private fun drawHoloTopography(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        for (level in 1..15) {
+            val path = Path()
+            val rad = w * (0.06f + level * 0.045f)
+            val cx = w * (0.5f + 0.06f * sin(level * 0.5f))
+            val cy = h * (0.52f + 0.03f * cos(level * 0.4f))
+            for (a in 0..72) {
+                val theta = (a / 72.0) * 2.0 * PI
+                val warp = 1.0 + 0.22 * sin(theta * 3.0 + level * 0.22) + 0.14 * cos(theta * 5.0 - level * 0.15)
+                val px = cx + (cos(theta) * rad * warp).toFloat()
+                val py = cy + (sin(theta) * rad * 1.45 * warp).toFloat()
+                if (a == 0) path.moveTo(px, py) else path.lineTo(px, py)
+            }
+            path.close()
+            val hero = level == 4 || level == 8 || level == 12
+            stroke.color = if (hero) primary else withAlpha(secondary, 48 + level * 7)
+            stroke.strokeWidth = if (hero) w * 0.007f else w * 0.003f
+            canvas.drawPath(path, stroke)
         }
     }
 
-    private fun drawMonolithStealth(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int, bg: Int) {
-        val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        val slabs = listOf(
-            RectF(w * 0.08f, h * 0.36f, w * 0.48f, h * 0.88f) to withAlpha(secondary, 45),
-            RectF(w * 0.36f, h * 0.28f, w * 0.84f, h * 0.82f) to withAlpha(primary, 38),
-            RectF(w * 0.54f, h * 0.44f, w * 0.94f, h * 0.96f) to withAlpha(secondary, 30)
+    private fun drawPlasmaFilament(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+        val core = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; color = secondary }
+        for (strand in 0 until 7) {
+            val path = Path()
+            val baseX = w * (0.14f + strand * 0.12f)
+            for (s in 0..36) {
+                val frac = s / 36f
+                val y = h * (0.12f + frac * 0.80f)
+                val jitter = sin(frac * 18.0 + strand * 2.1) * w * 0.055 + cos(frac * 31.0 - strand) * w * 0.025
+                val x = baseX + jitter.toFloat()
+                if (s == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            glow.color = withAlpha(primary, if (strand == 3) 140 else 65)
+            glow.strokeWidth = w * (if (strand == 3) 0.028f else 0.014f)
+            canvas.drawPath(path, glow)
+            core.strokeWidth = w * (if (strand == 3) 0.006f else 0.003f)
+            core.color = if (strand % 2 == 0) primary else secondary
+            canvas.drawPath(path, core)
+        }
+    }
+
+    private fun drawZeroGSpheres(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int, bg: Int) {
+        val spheres = listOf(
+            Triple(w * 0.30f, h * 0.34f, w * 0.16f),
+            Triple(w * 0.68f, h * 0.44f, w * 0.24f),
+            Triple(w * 0.36f, h * 0.62f, w * 0.20f),
+            Triple(w * 0.72f, h * 0.76f, w * 0.13f),
+            Triple(w * 0.22f, h * 0.80f, w * 0.09f)
         )
-        slabs.forEach { (rect, color) ->
-            blockPaint.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom, color, bg, Shader.TileMode.CLAMP)
-            canvas.drawRect(rect, blockPaint)
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+        val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        spheres.forEachIndexed { idx, (cx, cy, r) ->
+            fill.shader = RadialGradient(
+                cx - r * 0.32f, cy - r * 0.32f, r * 1.25f,
+                intArrayOf(withAlpha(if (idx % 2 == 0) secondary else primary, 220), withAlpha(primary, 65), bg),
+                floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP
+            )
+            canvas.drawCircle(cx, cy, r, fill)
+            rim.color = withAlpha(primary, 185)
+            rim.strokeWidth = w * 0.0045f
+            canvas.drawCircle(cx, cy, r, rim)
         }
-        blockPaint.shader = null
-        val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = withAlpha(primary, 210); strokeWidth = w * 0.0045f }
-        canvas.drawLine(w * 0.36f, h * 0.28f, w * 0.84f, h * 0.28f, edgePaint)
-        canvas.drawLine(w * 0.36f, h * 0.28f, w * 0.36f, h * 0.82f, edgePaint)
-        canvas.drawLine(w * 0.08f, h * 0.58f, w * 0.92f, h * 0.58f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = secondary; strokeWidth = w * 0.009f })
     }
 
-    private fun drawReactorRings(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val cx = w * 0.5f; val cy = h * 0.54f
-        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT }
-        for (i in 1..10) {
-            val r = w * (0.07f + i * 0.044f)
-            stroke.strokeWidth = if (i % 3 == 0) w * 0.012f else w * 0.004f
-            stroke.color = if (i % 2 == 0) withAlpha(primary, 225 - i * 14) else withAlpha(secondary, 105)
-            canvas.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), i * 28f, 220f + (i % 3) * 35f, false, stroke)
-        }
-        canvas.drawCircle(cx, cy, w * 0.036f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primary })
-    }
-
-    private fun drawStealthBlades(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int, bg: Int) {
+    private fun drawChromeKaleidoscope(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val cx = w * 0.5f; val cy = h * 0.52f; val rMax = min(w, h) * 0.48f
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.0065f }
-        for (i in 0..5) {
-            val offset = i * h * 0.13f
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.0038f }
+        val petals = 12
+        for (i in 0 until petals) {
+            val a1 = (i.toDouble() / petals) * 2.0 * PI
+            val a2 = ((i + 0.5) / petals) * 2.0 * PI
+            val a3 = ((i + 1.0) / petals) * 2.0 * PI
             val path = Path().apply {
-                moveTo(-w * 0.1f, h * 0.25f + offset); lineTo(w * 1.1f, h * 0.05f + offset)
-                lineTo(w * 1.1f, h * 0.12f + offset); lineTo(-w * 0.1f, h * 0.32f + offset); close()
+                moveTo(cx, cy)
+                lineTo(cx + (cos(a1) * rMax * 0.62).toFloat(), cy + (sin(a1) * rMax * 0.62).toFloat())
+                lineTo(cx + (cos(a2) * rMax).toFloat(), cy + (sin(a2) * rMax).toFloat())
+                lineTo(cx + (cos(a3) * rMax * 0.62).toFloat(), cy + (sin(a3) * rMax * 0.62).toFloat())
+                close()
             }
-            fill.color = if (i % 2 == 0) withAlpha(primary, 26) else withAlpha(secondary, 22)
+            fill.color = withAlpha(if (i % 2 == 0) primary else secondary, 28 + (i % 3) * 18)
             canvas.drawPath(path, fill)
-            stroke.color = if (i == 2 || i == 3) primary else withAlpha(secondary, 75)
-            canvas.drawLine(-w * 0.1f, h * 0.25f + offset, w * 1.1f, h * 0.05f + offset, stroke)
+            stroke.color = if (i % 2 == 0) withAlpha(primary, 200) else withAlpha(secondary, 120)
+            canvas.drawPath(path, stroke)
+        }
+        canvas.drawCircle(cx, cy, rMax * 0.14f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primary })
+        canvas.drawCircle(cx, cy, rMax * 0.07f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = secondary })
+    }
+
+    private fun drawPulseWaveguide(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+        for (layer in 0 until 9) {
+            val yBase = h * (0.30f + layer * 0.055f)
+            val path = Path()
+            for (s in 0..80) {
+                val u = s / 80f
+                val env = exp(-((u - 0.5) * 4.2).pow(2.0)).toFloat()
+                val osc = sin(u * PI * 14.0 + layer * 0.7).toFloat() * h * 0.095f * env
+                val x = u * w; val y = yBase + osc
+                if (s == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            val hero = layer == 4
+            paint.strokeWidth = if (hero) w * 0.009f else w * 0.0038f
+            paint.color = if (hero) secondary else withAlpha(primary, 85 + (4 - abs(layer - 4)) * 38)
+            canvas.drawPath(path, paint)
         }
     }
 
-    private fun drawPhosphorBlocks(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val cols = 9; val cellW = w / cols; val rows = (h / cellW).toInt() + 1
-        for (c in 0 until cols) {
-            for (r in 0 until rows) {
-                val hash = ((c * 73 + r * 31) xor (c * r * 17)) and 0xFF
-                if (hash < 48) {
-                    val rect = RectF(c * cellW + cellW * 0.14f, r * cellW + cellW * 0.14f, (c + 1) * cellW - cellW * 0.14f, (r + 1) * cellW - cellW * 0.14f)
-                    paint.style = if (hash < 16) Paint.Style.FILL else Paint.Style.STROKE
-                    paint.strokeWidth = w * 0.0035f
-                    paint.color = when {
-                        hash < 10 -> withAlpha(primary, 210)
-                        hash < 24 -> withAlpha(primary, 95)
-                        else -> withAlpha(secondary, 50)
-                    }
-                    canvas.drawRoundRect(rect, cellW * 0.12f, cellW * 0.12f, paint)
-                }
+    private fun drawCyberKintsugi(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.018f; strokeJoin = Paint.Join.BEVEL; color = withAlpha(primary, 65) }
+        val vein = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.0055f; strokeJoin = Paint.Join.BEVEL; color = primary }
+        val fine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.0025f; color = secondary }
+        val cracks = listOf(
+            listOf(0.0f to 0.24f, 0.28f to 0.36f, 0.44f to 0.49f, 0.72f to 0.56f, 1.0f to 0.48f),
+            listOf(0.44f to 0.49f, 0.36f to 0.68f, 0.52f to 0.82f, 0.46f to 1.0f),
+            listOf(0.28f to 0.36f, 0.54f to 0.22f, 0.82f to 0.14f, 1.0f to 0.20f),
+            listOf(0.72f to 0.56f, 0.84f to 0.74f, 1.0f to 0.86f),
+            listOf(0.0f to 0.62f, 0.22f to 0.66f, 0.36f to 0.68f)
+        )
+        cracks.forEach { pts ->
+            val path = Path()
+            pts.forEachIndexed { idx, (fx, fy) ->
+                if (idx == 0) path.moveTo(fx * w, fy * h) else path.lineTo(fx * w, fy * h)
             }
+            canvas.drawPath(path, glow)
+            canvas.drawPath(path, vein)
+            canvas.drawPath(path, fine)
         }
     }
 
-    private fun drawPrismWaves(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-        for (i in 0 until 20) {
-            val frac = i / 19f; val path = Path(); val yCenter = h * (0.30f + frac * 0.50f)
-            for (step in 0..48) {
-                val t = step / 48f
-                val x = t * w; val y = yCenter + (sin(t * PI * 2.5 + frac * 4.5) * h * 0.075f).toFloat()
-                if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    private fun drawAetherPortal(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val cx = w * 0.5f; val cy = h * 0.50f
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        for (i in 0 until 22) {
+            val frac = i / 21f
+            val rx = w * (0.06f + frac * 0.48f)
+            val ry = rx * 1.32f
+            canvas.save()
+            canvas.rotate(i * 11f, cx, cy)
+            stroke.color = if (i % 3 == 0) withAlpha(primary, (65 + frac * 185).toInt()) else withAlpha(secondary, (35 + frac * 125).toInt())
+            stroke.strokeWidth = w * (0.0025f + frac * 0.005f)
+            val path = Path()
+            for (v in 0 until 6) {
+                val a = (PI / 3.0) * v
+                val px = cx + (cos(a) * rx).toFloat(); val py = cy + (sin(a) * ry).toFloat()
+                if (v == 0) path.moveTo(px, py) else path.lineTo(px, py)
             }
-            paint.strokeWidth = w * (0.003f + (1f - abs(frac - 0.5f) * 2f) * 0.007f)
-            paint.shader = LinearGradient(0f, yCenter, w, yCenter, withAlpha(primary, 225), withAlpha(secondary, 225), Shader.TileMode.CLAMP)
+            path.close()
+            canvas.drawPath(path, stroke)
+            canvas.restore()
+        }
+    }
+
+    private fun drawFractalPylon(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int, bg: Int) {
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.0045f }
+        for (tier in 0 until 9) {
+            val frac = tier / 8f
+            val halfW = w * (0.44f - frac * 0.34f)
+            val topY = h * (0.86f - frac * 0.56f)
+            val botY = topY + h * 0.10f
+            val rect = RectF(w * 0.5f - halfW, topY, w * 0.5f + halfW, botY)
+            fill.shader = LinearGradient(rect.left, topY, rect.right, botY, withAlpha(primary, 32 + tier * 10), bg, Shader.TileMode.CLAMP)
+            canvas.drawRect(rect, fill)
+            edge.color = if (tier % 2 == 0) primary else withAlpha(secondary, 150)
+            canvas.drawLine(rect.left, topY, rect.right, topY, edge)
+        }
+        canvas.drawLine(w * 0.5f, h * 0.14f, w * 0.5f, h * 0.92f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(secondary, 140); strokeWidth = w * 0.004f })
+    }
+
+    private fun drawStellarDrift(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val dot = Paint(Paint.ANTI_ALIAS_FLAG)
+        for (i in 0 until 95) {
+            val sx = ((i * 73 + 19) % 97) / 97f * w
+            val sy = ((i * 41 + 29) % 89) / 89f * h
+            val r = w * (0.003f + (i % 4) * 0.002f)
+            dot.color = withAlpha(if (i % 5 == 0) primary else secondary, 75 + (i % 4) * 45)
+            canvas.drawCircle(sx, sy, r, dot)
+        }
+        val cx = w * 0.55f; val cy = h * 0.50f
+        val orbit = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.004f }
+        canvas.save()
+        canvas.rotate(-22f, cx, cy)
+        for (r in 1..4) {
+            orbit.color = withAlpha(if (r == 2) primary else secondary, 90 + r * 32)
+            canvas.drawOval(RectF(cx - w * (0.14f * r), cy - w * (0.045f * r), cx + w * (0.14f * r), cy + w * (0.045f * r)), orbit)
+        }
+        canvas.restore()
+        canvas.drawCircle(cx, cy, w * 0.085f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(cx - w * 0.03f, cy - w * 0.03f, w * 0.11f, secondary, primary, Shader.TileMode.CLAMP)
+        })
+    }
+
+    private fun drawLiquidRibbons(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+        for (i in 0 until 12) {
+            val path = Path()
+            val xBase = w * (0.18f + (i / 11f) * 0.64f)
+            for (s in 0..64) {
+                val u = s / 64f
+                val y = u * h
+                val x = xBase + (sin(u * PI * 3.0 + i * 0.42) * w * 0.16f).toFloat()
+                if (s == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            paint.shader = LinearGradient(0f, 0f, 0f, h, withAlpha(primary, 210), withAlpha(secondary, 190), Shader.TileMode.CLAMP)
+            paint.strokeWidth = w * (0.004f + (i % 3) * 0.005f)
             canvas.drawPath(path, paint)
         }
         paint.shader = null
     }
 
-    private fun drawOrbitalRadar(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val cx = w * 0.5f; val cy = h * 0.54f
-        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.0035f }
-        for (i in 1..6) {
-            ring.color = withAlpha(if (i % 2 == 0) primary else secondary, 55 + i * 22)
-            canvas.drawCircle(cx, cy, w * (0.08f * i), ring)
-        }
-        val sweep = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(cx, cy, cx + w * 0.45f, cy - w * 0.25f, withAlpha(primary, 130), AndroidColor.TRANSPARENT, Shader.TileMode.CLAMP)
-        }
-        canvas.drawArc(RectF(cx - w * 0.48f, cy - w * 0.48f, cx + w * 0.48f, cy + w * 0.48f), -58f, 52f, true, sweep)
-        val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = secondary; strokeWidth = w * 0.004f }
-        for (deg in 0 until 360 step 15) {
+    private fun drawTacticalCompass(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val cx = w * 0.5f; val cy = h * 0.52f; val r = w * 0.39f
+        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.005f; color = primary }
+        canvas.drawCircle(cx, cy, r, ring)
+        ring.color = withAlpha(secondary, 95); ring.strokeWidth = w * 0.0025f
+        canvas.drawCircle(cx, cy, r * 0.72f, ring)
+        val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = w * 0.0035f }
+        for (deg in 0 until 360 step 6) {
             val rad = Math.toRadians(deg.toDouble())
-            val r1 = w * 0.44f; val r2 = w * (if (deg % 45 == 0) 0.48f else 0.46f)
-            canvas.drawLine(cx + (cos(rad) * r1).toFloat(), cy + (sin(rad) * r1).toFloat(), cx + (cos(rad) * r2).toFloat(), cy + (sin(rad) * r2).toFloat(), tick)
+            val major = deg % 30 == 0
+            tick.color = if (major) primary else withAlpha(secondary, 90)
+            val rIn = r * (if (major) 0.86f else 0.93f)
+            canvas.drawLine(
+                cx + (cos(rad) * rIn).toFloat(), cy + (sin(rad) * rIn).toFloat(),
+                cx + (cos(rad) * r).toFloat(), cy + (sin(rad) * r).toFloat(), tick
+            )
         }
-        canvas.drawCircle(cx + w * 0.18f, cy - w * 0.14f, w * 0.016f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primary })
-        canvas.drawCircle(cx - w * 0.22f, cy + w * 0.10f, w * 0.012f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = secondary })
-    }
-
-    private fun drawCircuitConduit(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val trace = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
-        val node = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        for (i in 0 until 12) {
-            val startX = w * (0.08f + (i % 6) * 0.17f)
-            val startY = h * (0.28f + (i / 6) * 0.34f)
-            val midY = startY + h * (0.08f + (i % 3) * 0.05f)
-            val endX = startX + w * (if (i % 2 == 0) 0.14f else -0.14f)
-            val endY = midY + h * 0.16f
-            val path = Path().apply {
-                moveTo(startX, startY); lineTo(startX, midY); lineTo(endX, midY + w * 0.06f); lineTo(endX, endY)
-            }
-            val isHero = i % 3 == 0
-            trace.color = if (isHero) primary else withAlpha(secondary, 110)
-            trace.strokeWidth = if (isHero) w * 0.007f else w * 0.0035f
-            canvas.drawPath(path, trace)
-            node.color = if (isHero) secondary else primary
-            canvas.drawCircle(startX, startY, w * 0.013f, node)
-            canvas.drawCircle(endX, endY, w * 0.013f, node)
+        val pitch = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(secondary, 165); strokeWidth = w * 0.004f }
+        for (k in -3..3) {
+            val py = cy + k * r * 0.16f
+            val hw = if (k == 0) r * 0.55f else r * (0.28f - abs(k) * 0.04f)
+            canvas.drawLine(cx - hw, py, cx + hw, py, pitch)
         }
     }
 
-    private fun drawNeonCanyon(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.005f }
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        for (layer in 0 until 8) {
-            val baseY = h * (0.44f + layer * 0.065f)
-            val path = Path().apply { moveTo(0f, h); lineTo(0f, baseY) }
-            val linePath = Path().apply { moveTo(0f, baseY) }
-            val peaks = 10
-            for (p in 1..peaks) {
-                val px = (p.toFloat() / peaks) * w
-                val crest = sin(p * 1.45 + layer * 1.1) * h * 0.055f + cos(p * 2.3 - layer) * h * 0.025f
-                val py = baseY - abs(crest).toFloat()
-                path.lineTo(px, py); linePath.lineTo(px, py)
-            }
-            path.lineTo(w, h); path.close()
-            fill.color = withAlpha(if (layer % 2 == 0) primary else secondary, 18 + layer * 6)
-            canvas.drawPath(path, fill)
-            stroke.color = if (layer == 2 || layer == 5) primary else withAlpha(secondary, 110 + layer * 12)
-            canvas.drawPath(linePath, stroke)
-        }
-    }
-
-    private fun drawCyberSolarDisc(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int, bg: Int) {
-        val cx = w * 0.5f; val cy = h * 0.48f; val radius = w * 0.36f
-        val discPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(cx, cy - radius, cx, cy + radius, primary, secondary, Shader.TileMode.CLAMP)
-        }
-        canvas.drawCircle(cx, cy, radius, discPaint)
-        val cutPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg }
+    private fun drawPrismCaustics(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val beam = Paint(Paint.ANTI_ALIAS_FLAG)
         for (i in 0 until 7) {
-            val sliceY = cy + i * radius * 0.135f
-            val sliceH = radius * (0.022f + i * 0.011f)
-            canvas.drawRect(cx - radius * 1.1f, sliceY, cx + radius * 1.1f, sliceY + sliceH, cutPaint)
-        }
-        val grid = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(primary, 95); strokeWidth = w * 0.003f }
-        val horizon = cy + radius * 0.92f
-        canvas.drawLine(0f, horizon, w, horizon, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primary; strokeWidth = w * 0.007f })
-        for (r in 1..8) {
-            val gy = horizon + (r * r) * h * 0.0045f
-            canvas.drawLine(0f, gy, w, gy, grid)
-        }
-    }
-
-    private fun drawShatterPoly(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val pts = listOf(
-            0.12f to 0.30f, 0.52f to 0.26f, 0.88f to 0.34f,
-            0.22f to 0.48f, 0.56f to 0.50f, 0.82f to 0.55f,
-            0.10f to 0.72f, 0.48f to 0.74f, 0.90f to 0.76f, 0.50f to 0.90f
-        ).map { (x, y) -> x * w to y * h }
-        val tris = listOf(
-            Triple(0, 1, 3), Triple(1, 4, 3), Triple(1, 2, 4), Triple(2, 5, 4),
-            Triple(3, 4, 6), Triple(4, 7, 6), Triple(4, 5, 7), Triple(5, 8, 7), Triple(6, 7, 9), Triple(7, 8, 9)
-        )
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.0045f }
-        tris.forEachIndexed { idx, (a, b, c) ->
+            val topX = w * 0.48f; val topY = h * 0.44f
+            val spread = (i - 3) * w * 0.16f
             val path = Path().apply {
-                moveTo(pts[a].first, pts[a].second); lineTo(pts[b].first, pts[b].second); lineTo(pts[c].first, pts[c].second); close()
+                moveTo(topX, topY)
+                lineTo(w * 0.5f + spread - w * 0.06f, h)
+                lineTo(w * 0.5f + spread + w * 0.06f, h)
+                close()
             }
-            fill.color = withAlpha(if (idx % 3 == 0) primary else secondary, 20 + (idx % 4) * 14)
-            canvas.drawPath(path, fill)
-            stroke.color = if (idx == 1 || idx == 6) primary else withAlpha(secondary, 90)
-            canvas.drawPath(path, stroke)
+            beam.shader = LinearGradient(topX, topY, w * 0.5f + spread, h, withAlpha(if (i % 2 == 0) primary else secondary, 130), AndroidColor.TRANSPARENT, Shader.TileMode.CLAMP)
+            canvas.drawPath(path, beam)
         }
+        beam.shader = null
+        val tri = Path().apply {
+            moveTo(w * 0.50f, h * 0.28f)
+            lineTo(w * 0.78f, h * 0.54f)
+            lineTo(w * 0.22f, h * 0.54f)
+            close()
+        }
+        canvas.drawPath(tri, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(secondary, 26) })
+        canvas.drawPath(tri, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = primary; strokeWidth = w * 0.007f })
     }
 
-    private fun drawVectorTunnel(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val cx = w * 0.5f; val cy = h * 0.52f
-        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-        for (i in 1..14) {
-            val frac = i / 14f
-            val scale = frac * frac
-            val rx = w * 0.52f * scale
-            val ry = h * 0.42f * scale
-            stroke.color = if (i % 3 == 0) withAlpha(primary, (60 + frac * 195).toInt()) else withAlpha(secondary, (35 + frac * 130).toInt())
-            stroke.strokeWidth = w * (0.002f + frac * 0.0055f)
-            canvas.drawRoundRect(RectF(cx - rx, cy - ry, cx + rx, cy + ry), rx * 0.14f, rx * 0.14f, stroke)
-        }
-    }
-
-    private fun drawSonarConcentric(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val cx = w * 0.5f; val cy = h * 0.55f
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-        for (i in 1..18) {
-            val r = w * 0.055f * i
-            paint.strokeWidth = if (i % 4 == 0) w * 0.008f else w * 0.003f
-            paint.color = if (i % 3 == 0) withAlpha(primary, 220 - i * 8) else withAlpha(secondary, 130 - i * 5)
-            canvas.drawCircle(cx, cy, r, paint)
-        }
-        canvas.drawCircle(cx, cy, w * 0.025f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primary })
-    }
-
-    private fun drawDataPillars(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val cols = 14; val gap = w * 0.018f; val barW = (w - gap * (cols + 1)) / cols
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-        for (c in 0 until cols) {
-            val left = gap + c * (barW + gap)
-            val heightFrac = 0.22f + abs(sin(c * 0.75 + 0.5)).toFloat() * 0.52f
-            val top = h * (0.90f - heightFrac)
-            val bottom = h * 0.90f
-            fill.shader = LinearGradient(left, top, left, bottom, if (c % 3 == 0) secondary else primary, AndroidColor.TRANSPARENT, Shader.TileMode.CLAMP)
-            canvas.drawRoundRect(RectF(left, top, left + barW, bottom), barW * 0.35f, barW * 0.35f, fill)
-        }
-        fill.shader = null
-    }
-
-    private fun drawCrystalLattice(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val step = w * 0.16f
-        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(secondary, 55); strokeWidth = w * 0.003f }
-        val node = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primary }
-        var y = 0f
-        while (y < h + step) {
-            canvas.drawLine(0f, y, w, y + w * 0.5f, line)
-            canvas.drawLine(w, y, 0f, y + w * 0.5f, line)
-            y += step
-        }
-        var row = 0
-        while (row * step < h) {
-            for (col in 1..5) {
-                val px = col * (w / 6f)
-                val py = row * step + (if (col % 2 == 0) step * 0.5f else 0f)
-                if (py > h * 0.28f) {
-                    canvas.drawCircle(px, py, w * 0.011f, node)
-                }
+    private fun drawIsometricCity(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int, bg: Int) {
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.0038f }
+        val towers = listOf(
+            Triple(0.22f, 0.54f, 0.18f), Triple(0.50f, 0.36f, 0.22f), Triple(0.78f, 0.50f, 0.18f),
+            Triple(0.35f, 0.64f, 0.20f), Triple(0.65f, 0.62f, 0.20f), Triple(0.50f, 0.74f, 0.24f)
+        )
+        towers.forEachIndexed { idx, (fx, fy, fw) ->
+            val cx = w * fx; val topY = h * fy; val hw = w * fw * 0.5f; val dh = hw * 0.55f
+            val topFace = Path().apply {
+                moveTo(cx, topY - dh); lineTo(cx + hw, topY); lineTo(cx, topY + dh); lineTo(cx - hw, topY); close()
             }
-            row++
+            val leftFace = Path().apply {
+                moveTo(cx - hw, topY); lineTo(cx, topY + dh); lineTo(cx, h); lineTo(cx - hw, h); close()
+            }
+            val rightFace = Path().apply {
+                moveTo(cx + hw, topY); lineTo(cx, topY + dh); lineTo(cx, h); lineTo(cx + hw, h); close()
+            }
+            fill.color = withAlpha(primary, if (idx == 1) 130 else 55)
+            canvas.drawPath(topFace, fill)
+            fill.shader = LinearGradient(cx - hw, topY, cx, h, withAlpha(secondary, 42), bg, Shader.TileMode.CLAMP)
+            canvas.drawPath(leftFace, fill)
+            fill.shader = LinearGradient(cx + hw, topY, cx, h, withAlpha(primary, 36), bg, Shader.TileMode.CLAMP)
+            canvas.drawPath(rightFace, fill)
+            fill.shader = null
+            stroke.color = if (idx == 1) primary else withAlpha(secondary, 130)
+            canvas.drawPath(topFace, stroke)
         }
     }
 
-    private fun drawHorizonLaser(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val midY = h * 0.54f
-        val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, midY - h * 0.18f, 0f, midY + h * 0.18f,
-                intArrayOf(AndroidColor.TRANSPARENT, withAlpha(primary, 130), AndroidColor.TRANSPARENT),
-                floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+    private fun drawWarpHorizon(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val cx = w * 0.5f; val cy = h * 0.46f
+        val streak = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+        for (i in 0 until 72) {
+            val angle = (i / 72.0) * 2.0 * PI + 0.13
+            val r1 = w * (0.10f + ((i * 17) % 10) * 0.025f)
+            val r2 = r1 + w * (0.22f + ((i * 23) % 9) * 0.055f)
+            val x1 = cx + (cos(angle) * r1).toFloat(); val y1 = cy + (sin(angle) * r1 * 1.4f).toFloat()
+            val x2 = cx + (cos(angle) * r2).toFloat(); val y2 = cy + (sin(angle) * r2 * 1.4f).toFloat()
+            streak.shader = LinearGradient(x1, y1, x2, y2, AndroidColor.TRANSPARENT, if (i % 3 == 0) primary else secondary, Shader.TileMode.CLAMP)
+            streak.strokeWidth = w * (0.0025f + (i % 3) * 0.0022f)
+            canvas.drawLine(x1, y1, x2, y2, streak)
         }
-        canvas.drawRect(0f, midY - h * 0.18f, w, midY + h * 0.18f, glow)
-        canvas.drawLine(0f, midY, w, midY, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = secondary; strokeWidth = w * 0.008f })
-        canvas.drawCircle(w * 0.5f, midY, w * 0.14f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        streak.shader = null
+    }
+
+    private fun drawAudioMandala(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val cx = w * 0.5f; val cy = h * 0.52f; val baseR = w * 0.18f
+        val bar = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = w * 0.009f }
+        val rays = 48
+        for (i in 0 until rays) {
+            val a = (i.toDouble() / rays) * 2.0 * PI
+            val len = w * (0.06f + 0.18f * abs(sin(a * 4.0)).toFloat() + 0.07f * abs(cos(a * 7.0)).toFloat())
+            val x1 = cx + (cos(a) * baseR).toFloat(); val y1 = cy + (sin(a) * baseR).toFloat()
+            val x2 = cx + (cos(a) * (baseR + len)).toFloat(); val y2 = cy + (sin(a) * (baseR + len)).toFloat()
+            bar.shader = LinearGradient(x1, y1, x2, y2, primary, secondary, Shader.TileMode.CLAMP)
+            canvas.drawLine(x1, y1, x2, y2, bar)
+        }
+        bar.shader = null
+        canvas.drawCircle(cx, cy, baseR * 0.78f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE; color = primary; strokeWidth = w * 0.005f
         })
     }
 
-    private fun drawChevronArmor(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.MITER }
-        for (i in 0 until 10) {
-            val y = h * (0.28f + i * 0.068f)
+    private fun drawFrostOrigami(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.004f }
+        val folds = listOf(
+            listOf(0.0f to 0.20f, 0.56f to 0.34f, 0.24f to 0.58f),
+            listOf(0.56f to 0.34f, 1.0f to 0.24f, 0.78f to 0.60f),
+            listOf(0.56f to 0.34f, 0.78f to 0.60f, 0.24f to 0.58f),
+            listOf(0.24f to 0.58f, 0.78f to 0.60f, 0.48f to 0.88f),
+            listOf(0.0f to 0.72f, 0.24f to 0.58f, 0.48f to 0.88f),
+            listOf(0.78f to 0.60f, 1.0f to 0.82f, 0.48f to 0.88f)
+        )
+        folds.forEachIndexed { idx, pts ->
             val path = Path().apply {
-                moveTo(w * 0.06f, y + w * 0.18f)
-                lineTo(w * 0.5f, y)
-                lineTo(w * 0.94f, y + w * 0.18f)
+                moveTo(pts[0].first * w, pts[0].second * h)
+                lineTo(pts[1].first * w, pts[1].second * h)
+                lineTo(pts[2].first * w, pts[2].second * h)
+                close()
             }
-            val hero = i == 3 || i == 4 || i == 7
-            stroke.color = if (hero) primary else withAlpha(secondary, 70 + i * 10)
-            stroke.strokeWidth = if (hero) w * 0.012f else w * 0.005f
-            canvas.drawPath(path, stroke)
+            fill.color = withAlpha(if (idx % 2 == 0) primary else secondary, 24 + (idx % 3) * 18)
+            canvas.drawPath(path, fill)
+            edge.color = if (idx == 2) primary else withAlpha(secondary, 100)
+            canvas.drawPath(path, edge)
         }
     }
 
-    private fun drawQuantumGyro(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val cx = w * 0.5f; val cy = h * 0.52f
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-        for (i in 0 until 6) {
-            canvas.save()
-            canvas.rotate(i * 30f, cx, cy)
-            paint.color = if (i % 2 == 0) withAlpha(primary, 210) else withAlpha(secondary, 130)
-            paint.strokeWidth = w * 0.0055f
-            canvas.drawOval(RectF(cx - w * 0.40f, cy - w * 0.14f, cx + w * 0.40f, cy + w * 0.14f), paint)
-            canvas.restore()
+    private fun drawObsidianEclipse(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int, bg: Int) {
+        val cx = w * 0.5f; val cy = h * 0.48f; val r = w * 0.27f
+        canvas.drawCircle(cx, cy, r * 2.1f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(cx, cy, r * 2.1f,
+                intArrayOf(withAlpha(primary, 220), withAlpha(primary, 65), AndroidColor.TRANSPARENT),
+                floatArrayOf(0.45f, 0.68f, 1f), Shader.TileMode.CLAMP)
+        })
+        val flare = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+        for (i in 0 until 36) {
+            val a = (i / 36.0) * 2.0 * PI
+            val len = r * (1.22f + 0.48f * abs(sin(a * 3.0 + 0.6)).toFloat())
+            flare.color = withAlpha(if (i % 2 == 0) primary else secondary, 130)
+            flare.strokeWidth = w * 0.005f
+            canvas.drawLine(cx + (cos(a) * r).toFloat(), cy + (sin(a) * r).toFloat(), cx + (cos(a) * len).toFloat(), cy + (sin(a) * len).toFloat(), flare)
         }
-        canvas.drawCircle(cx, cy, w * 0.042f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primary })
-        canvas.drawCircle(cx, cy, w * 0.018f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = secondary })
+        canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg })
+        canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; color = secondary; strokeWidth = w * 0.006f
+        })
     }
 
-    private fun drawTitaniumWeave(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
-        val step = w * 0.065f
-        val p1 = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(primary, 48); strokeWidth = step * 0.34f }
-        val p2 = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(secondary, 65); strokeWidth = step * 0.12f }
-        var offset = -h
-        var idx = 0
-        while (offset < w + h) {
-            canvas.drawLine(offset, 0f, offset + h * 0.65f, h, p1)
-            if (idx % 4 == 0) {
-                canvas.drawLine(offset, 0f, offset + h * 0.65f, h, p2)
-            }
-            offset += step
-            idx++
+    private fun drawLaserLattice(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int) {
+        val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = w * 0.014f; color = withAlpha(primary, 55) }
+        val beam = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = w * 0.0038f }
+        val lines = listOf(
+            listOf(0f, h * 0.22f, w, h * 0.64f),
+            listOf(0f, h * 0.56f, w, h * 0.26f),
+            listOf(0f, h * 0.78f, w, h * 0.44f),
+            listOf(w * 0.18f, 0f, w * 0.84f, h),
+            listOf(w * 0.82f, 0f, w * 0.16f, h)
+        )
+        lines.forEachIndexed { idx, c ->
+            canvas.drawLine(c[0], c[1], c[2], c[3], glow)
+            beam.color = if (idx % 2 == 0) primary else secondary
+            canvas.drawLine(c[0], c[1], c[2], c[3], beam)
         }
+        canvas.drawCircle(w * 0.50f, h * 0.50f, w * 0.025f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = secondary })
     }
 
-    private fun createHexPath(cx: Float, cy: Float, radius: Float): Path {
-        val path = Path()
-        for (i in 0 until 6) {
-            val angle = (PI / 3.0) * i
-            val px = cx + (radius * cos(angle)).toFloat()
-            val py = cy + (radius * sin(angle)).toFloat()
-            if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
-        }
-        path.close()
-        return path
+    private fun drawSolarFlareRing(canvas: Canvas, w: Float, h: Float, primary: Int, secondary: Int, bg: Int) {
+        val cx = w * 0.50f; val cy = h * 0.50f
+        canvas.save()
+        canvas.rotate(-28f, cx, cy)
+        val backArc = RectF(cx - w * 0.46f, cy - w * 0.16f, cx + w * 0.46f, cy + w * 0.16f)
+        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w * 0.024f; color = withAlpha(primary, 130) }
+        canvas.drawArc(backArc, 180f, 180f, false, ring)
+        canvas.restore()
+
+        val orbR = w * 0.22f
+        canvas.drawCircle(cx, cy, orbR, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(cx - orbR * 0.35f, cy - orbR * 0.35f, orbR * 1.4f, secondary, bg, Shader.TileMode.CLAMP)
+        })
+
+        canvas.save()
+        canvas.rotate(-28f, cx, cy)
+        val frontArc = RectF(cx - w * 0.46f, cy - w * 0.16f, cx + w * 0.46f, cy + w * 0.16f)
+        ring.color = primary; ring.strokeWidth = w * 0.018f
+        canvas.drawArc(frontArc, 0f, 180f, false, ring)
+        ring.color = secondary; ring.strokeWidth = w * 0.005f
+        canvas.drawArc(frontArc, 0f, 180f, false, ring)
+        canvas.restore()
     }
 
     private fun withAlpha(color: Int, alpha: Int): Int =
